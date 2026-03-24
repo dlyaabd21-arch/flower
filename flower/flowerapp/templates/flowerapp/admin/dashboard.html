@@ -1,0 +1,46 @@
+{% extends 'flowerapp/admin/base_admin.html' %}
+{% block title %}Дашборд — DURK Admin{% endblock %}
+{% block nav_dash %}active{% endblock %}
+
+{% block content %}
+<h1>Дашборд</h1>
+
+<div class="admin-stats">
+  <div class="admin-stat">
+    <div class="admin-stat-num">{{ total_bouquets }}</div>
+    <div class="admin-stat-label">Букетов</div>
+  </div>
+  <div class="admin-stat">
+    <div class="admin-stat-num">{{ total_orders }}</div>
+    <div class="admin-stat-label">Всего заказов</div>
+  </div>
+  <div class="admin-stat" style="border-top:3px solid var(--rose);">
+    <div class="admin-stat-num" style="color:var(--rose);">{{ pending_orders }}</div>
+    <div class="admin-stat-label">В обработке</div>
+  </div>
+  <div class="admin-stat">
+    <div class="admin-stat-num">{{ total_deliveries }}</div>
+    <div class="admin-stat-label">Доставок</div>
+  </div>
+  <div class="admin-stat" style="border-top:3px solid var(--gold);">
+    <div class="admin-stat-num" style="color:var(--gold);">{{ pending_deliveries }}</div>
+    <div class="admin-stat-label">Ожидают курьера</div>
+  </div>
+  <div class="admin-stat">
+    <div class="admin-stat-num">{{ total_users }}</div>
+    <div class="admin-stat-label">Клиентов</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+  <a href="{% url 'flowerapp:admin_bouquet_add' %}" class="btn-primary" style="text-align:center;padding:20px;">
+    + Добавить букет
+  </a>
+  <a href="{% url 'flowerapp:admin_orders' %}?status=processing" class="btn-outline" style="text-align:center;padding:20px;">
+    📦 Новые заказы
+  </a>
+  <a href="{% url 'flowerapp:admin_deliveries' %}" class="btn-outline" style="text-align:center;padding:20px;">
+    🚚 Управление доставками
+  </a>
+</div>
+{% endblock %}

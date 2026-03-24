@@ -1,0 +1,165 @@
+{% extends 'flowerapp/base.html' %}
+{% block title %}Заказ #{{ order.pk }} — DURK{% endblock %}
+
+{% block content %}
+<div style="max-width:900px;margin:0 auto;padding:32px 24px 80px;">
+
+  <!-- Шапка -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:12px;">
+    <div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+        <a href="{% url 'flowerapp:my_orders' %}" style="color:var(--muted);transition:0.2s;"
+           onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">
+          ← Мои заказы
+        </a>
+      </div>
+      <h1 style="font-family:var(--font-d);font-size:32px;font-weight:900;color:var(--text);
+                 display:flex;align-items:center;gap:14px;">
+        Заказ #{{ order.pk }}
+        <span class="status-badge status-{{ order.status }}" style="font-size:12px;">
+          {{ order.get_status_display }}
+        </span>
+      </h1>
+      <div style="font-size:13px;color:var(--muted);margin-top:6px;">
+        {{ order.created_at|date:"d.m.Y в H:i" }}
+        {% if order.paid_at %} · Оплачен {{ order.paid_at|date:"d.m.Y" }}{% endif %}
+      </div>
+    </div>
+    <div style="font-family:var(--font-d);font-size:36px;font-weight:900;color:var(--text);">
+      {{ order.total_price|floatformat:0 }} <span style="font-size:18px;color:var(--muted);font-weight:400;">₽</span>
+    </div>
+  </div>
+
+  <!-- ОПЛАТА — выделенный блок если ожидает -->
+  {% if order.status == 'pending' and user.role == 'user' and order.user == user %}
+  <div style="background:linear-gradient(135deg,rgba(232,96,138,0.12) 0%,rgba(232,96,138,0.04) 100%);
+              border:1px solid rgba(232,96,138,0.3);border-radius:14px;
+              padding:28px 32px;margin-bottom:24px;
+              display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+    <div>
+      <div style="font-family:var(--font-d);font-size:20px;font-weight:700;
+                  color:var(--text);margin-bottom:6px;">Ожидается оплата</div>
+      <div style="font-size:14px;color:var(--text2);">
+        К оплате: <strong style="color:var(--pink);">{{ order.total_price|floatformat:0 }} ₽</strong>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">Демо-режим: симуляция оплаты</div>
+    </div>
+    <form method="post" action="{% url 'flowerapp:pay_order' order.pk %}">
+      {% csrf_token %}
+      <button type="submit"
+              style="background:var(--pink);color:white;border:none;border-radius:50px;
+                     padding:15px 36px;font-family:var(--font-b);font-size:15px;font-weight:600;
+                     cursor:pointer;transition:0.2s;white-space:nowrap;"
+              onmouseover="this.style.background='var(--pink-btn)'"
+              onmouseout="this.style.background='var(--pink)'">
+        💳 Оплатить заказ
+      </button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start;">
+
+    <!-- Левая часть -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+
+      <!-- Позиции заказа -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);">
+            Состав заказа
+          </div>
+        </div>
+        {% for item in order.items.all %}
+        <div style="display:flex;align-items:center;gap:14px;padding:14px 20px;
+                    border-bottom:1px solid rgba(255,255,255,0.04);">
+          {% with img=item.bouquet.get_main_image %}
+          {% if img %}
+          <img src="{{ img.image.url }}" alt="{{ item.bouquet.name }}"
+               style="width:52px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;">
+          {% else %}
+          <div style="width:52px;height:52px;border-radius:8px;background:var(--bg3);
+                      display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🌸</div>
+          {% endif %}
+          {% endwith %}
+          <div style="flex:1;">
+            <a href="{% url 'flowerapp:bouquet_detail' item.bouquet.pk %}"
+               style="font-weight:600;font-size:15px;color:var(--text);transition:0.2s;"
+               onmouseover="this.style.color='var(--pink)'" onmouseout="this.style.color='var(--text)'">
+              {{ item.bouquet.name }}
+            </a>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+              {{ item.quantity }} шт. × {{ item.price|floatformat:0 }} ₽
+            </div>
+          </div>
+          <div style="font-family:var(--font-d);font-size:16px;font-weight:700;color:var(--text);flex-shrink:0;">
+            {{ item.total_price|floatformat:0 }} ₽
+          </div>
+        </div>
+        {% endfor %}
+        <div style="display:flex;justify-content:space-between;align-items:center;
+                    padding:14px 20px;background:rgba(255,255,255,0.02);">
+          <span style="font-size:13px;color:var(--muted);">Итого</span>
+          <span style="font-family:var(--font-d);font-size:22px;font-weight:900;color:var(--pink);">
+            {{ order.total_price|floatformat:0 }} ₽
+          </span>
+        </div>
+      </div>
+
+      <!-- Доставка -->
+      {% if order.delivery %}
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;
+                    color:var(--muted);margin-bottom:14px;">Статус доставки</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="status-badge status-{{ order.status }}">{{ order.delivery.get_status_display }}</span>
+          {% if order.delivery.courier %}
+          <span style="font-size:13px;color:var(--muted);">Курьер: {{ order.delivery.courier.full_name }}</span>
+          {% else %}
+          <span style="font-size:13px;color:var(--muted);">Ожидает назначения курьера</span>
+          {% endif %}
+        </div>
+        {% if order.delivery.completed_at %}
+        <div style="margin-top:10px;font-size:13px;color:var(--muted);">
+          ✓ Доставлено {{ order.delivery.completed_at|date:"d.m.Y в H:i" }}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+
+    <!-- Правая часть — получатель и адрес -->
+    <div style="display:flex;flex-direction:column;gap:12px;position:sticky;top:84px;">
+
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;
+                    color:var(--muted);margin-bottom:10px;">Получатель</div>
+        <div style="font-family:var(--font-d);font-size:17px;font-weight:700;
+                    color:var(--text);margin-bottom:4px;">{{ order.recipient_name }}</div>
+        <div style="font-size:14px;color:var(--text2);">{{ order.recipient_phone }}</div>
+      </div>
+
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;
+                    color:var(--muted);margin-bottom:10px;">Адрес доставки</div>
+        <div style="font-size:14px;color:var(--text2);line-height:1.6;">{{ order.delivery_address }}</div>
+      </div>
+
+      {% if order.comment %}
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;
+                    color:var(--muted);margin-bottom:10px;">Комментарий</div>
+        <div style="font-size:14px;color:var(--text2);line-height:1.6;">{{ order.comment }}</div>
+      </div>
+      {% endif %}
+
+      <a href="{% url 'flowerapp:index' %}" class="btn-primary"
+         style="text-align:center;border-radius:10px;">
+        В каталог
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

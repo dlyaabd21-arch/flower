@@ -1,0 +1,259 @@
+{% extends 'flowerapp/admin/base_admin.html' %}
+{% block title %}{{ action }} букет — DURK Admin{% endblock %}
+{% block nav_bouquets %}active{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;">
+  <a href="{% url 'flowerapp:admin_bouquets' %}" style="color:var(--muted);font-size:13px;">← Назад к букетам</a>
+  <h1>{{ action }} букет</h1>
+</div>
+
+{% if error %}
+<div class="form-error">{{ error }}</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+    <!-- Левая колонка -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Основная информация -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:26px;">
+        <h3 style="font-family:var(--font-d);font-size:13px;font-weight:700;color:var(--muted);
+                   text-transform:uppercase;letter-spacing:0.1em;margin-bottom:20px;">Основная информация</h3>
+
+        <div class="form-group">
+          <label>Название букета</label>
+          <input type="text" name="name" required value="{{ bouquet.name|default:'' }}">
+        </div>
+        <div class="form-group">
+          <label>Краткое описание (для карточки)</label>
+          <input type="text" name="short_description"
+                 value="{{ bouquet.short_description|default:'' }}"
+                 placeholder="До 300 символов">
+        </div>
+        <div class="form-group">
+          <label>Полное описание</label>
+          <textarea name="description" rows="4" required>{{ bouquet.description|default:'' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Цена (₽)</label>
+          <input type="number" name="price" step="0.01" min="0" required
+                 value="{{ bouquet.price|default:'' }}">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="form-group">
+            <label>На складе (шт.)</label>
+            <input type="number" name="stock_quantity" min="0"
+                   value="{{ bouquet.stock_quantity|default:0 }}">
+          </div>
+          <div class="form-group" style="display:flex;flex-direction:column;gap:10px;justify-content:flex-end;padding-bottom:2px;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;
+                          text-transform:none;letter-spacing:0;font-size:14px;color:var(--text2);">
+              <input type="checkbox" name="can_deliver" style="accent-color:var(--pink);width:16px;height:16px;"
+                     {% if bouquet.can_deliver or not bouquet %}checked{% endif %}>
+              Возможна доставка
+            </label>
+            {% if bouquet %}
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;
+                          text-transform:none;letter-spacing:0;font-size:14px;color:var(--text2);">
+              <input type="checkbox" name="is_available" style="accent-color:var(--pink);width:16px;height:16px;"
+                     {% if bouquet.is_available %}checked{% endif %}>
+              Отображать в каталоге
+            </label>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Параметры -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:26px;">
+        <h3 style="font-family:var(--font-d);font-size:13px;font-weight:700;color:var(--muted);
+                   text-transform:uppercase;letter-spacing:0.1em;margin-bottom:20px;">Физические параметры</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="form-group">
+            <label>Вес (г)</label>
+            <input type="number" name="weight" step="0.1" min="0" required
+                   value="{{ bouquet.weight|default:'' }}">
+          </div>
+          <div class="form-group">
+            <label>Длина стебля (см)</label>
+            <input type="number" name="stem_length" step="0.1" min="0" required
+                   value="{{ bouquet.stem_length|default:'' }}">
+          </div>
+          <div class="form-group">
+            <label>Ширина букета (см)</label>
+            <input type="number" name="width" step="0.1" min="0" required
+                   value="{{ bouquet.width|default:'' }}">
+          </div>
+          <div class="form-group">
+            <label>Высота букета (см)</label>
+            <input type="number" name="height" step="0.1" min="0" required
+                   value="{{ bouquet.height|default:'' }}">
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Правая колонка -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Состав цветов -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:26px;">
+        <h3 style="font-family:var(--font-d);font-size:13px;font-weight:700;color:var(--muted);
+                   text-transform:uppercase;letter-spacing:0.1em;margin-bottom:20px;">Состав букета</h3>
+        {% if flower_types %}
+          {% for ft in flower_types %}
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+            <label style="flex:1;font-size:14px;color:var(--text2);
+                          text-transform:none;letter-spacing:0;">
+              {{ ft.name }}
+            </label>
+            <input type="number" name="flower_{{ ft.pk }}" min="0"
+                   value="0" id="flower_input_{{ ft.pk }}"
+                   style="width:80px;background:var(--bg3);border:1px solid var(--border);
+                          border-radius:6px;padding:7px 10px;font-family:var(--font-b);
+                          font-size:14px;color:var(--text);text-align:center;"
+                   placeholder="0">
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="font-size:13px;color:var(--muted);">
+            Нет типов цветков. Добавьте через shell:<br>
+            <code style="font-size:12px;background:var(--bg3);padding:4px 8px;
+                         border-radius:4px;display:inline-block;margin-top:6px;color:var(--text2);">
+              FlowerType.objects.create(name='Роза')
+            </code>
+          </p>
+        {% endif %}
+      </div>
+
+      <!-- Фотографии -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:26px;">
+        <h3 style="font-family:var(--font-d);font-size:13px;font-weight:700;color:var(--muted);
+                   text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Фотографии</h3>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">
+          Первое загруженное фото станет главным
+        </p>
+
+        {% if bouquet %}
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+          {% for img in bouquet.images.all %}
+          <div style="position:relative;">
+            <img src="{{ img.image.url }}"
+                 style="width:72px;height:72px;object-fit:cover;border-radius:8px;
+                        {% if img.is_main %}outline:2px solid var(--pink);{% endif %}">
+            {% if img.is_main %}
+            <span style="position:absolute;bottom:0;left:0;right:0;
+                         background:var(--pink);color:white;font-size:9px;
+                         text-align:center;padding:2px;border-radius:0 0 8px 8px;">
+              главное
+            </span>
+            {% endif %}
+          </div>
+          {% empty %}
+          <p style="font-size:13px;color:var(--muted);">Нет фотографий</p>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+          <label>{% if bouquet %}Добавить новые фото{% else %}Загрузить фото{% endif %}</label>
+          <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">
+            Первое фото станет главным. Нажмите «+ Ещё фото» чтобы добавить несколько.
+          </p>
+
+          <div id="photo-fields">
+            <div class="photo-field" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <input type="file" name="images" accept="image/*"
+                     style="flex:1;background:var(--bg3);border:1px solid var(--border);
+                            border-radius:6px;padding:9px;font-family:var(--font-b);
+                            font-size:13px;color:var(--text2);"
+                     onchange="previewPhoto(this)">
+              <div class="photo-preview" style="width:40px;height:40px;border-radius:6px;
+                   background:var(--bg3);border:1px solid var(--border);overflow:hidden;
+                   flex-shrink:0;display:flex;align-items:center;justify-content:center;
+                   font-size:18px;color:var(--muted);">📷</div>
+            </div>
+          </div>
+
+          <button type="button" onclick="addPhotoField()"
+                  style="background:transparent;border:1px dashed rgba(255,255,255,0.2);
+                         border-radius:6px;padding:8px 16px;font-family:var(--font-b);
+                         font-size:13px;color:var(--muted);cursor:pointer;
+                         transition:0.2s;width:100%;margin-top:4px;"
+                  onmouseover="this.style.borderColor='var(--pink)';this.style.color='var(--text)'"
+                  onmouseout="this.style.borderColor='rgba(255,255,255,0.2)';this.style.color='var(--muted)'">
+            + Ещё фото
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Кнопки -->
+  <div style="display:flex;gap:12px;margin-top:24px;justify-content:flex-end;">
+    <a href="{% url 'flowerapp:admin_bouquets' %}" class="btn-outline">Отмена</a>
+    <button type="submit" class="btn-primary" style="min-width:160px;border-radius:8px;">
+      {{ action }}
+    </button>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addPhotoField() {
+  const container = document.getElementById('photo-fields');
+  const div = document.createElement('div');
+  div.className = 'photo-field';
+  div.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:8px;';
+  div.innerHTML = `
+    <input type="file" name="images" accept="image/*"
+           style="flex:1;background:var(--bg3);border:1px solid var(--border);
+                  border-radius:6px;padding:9px;font-family:var(--font-b);
+                  font-size:13px;color:var(--text2);"
+           onchange="previewPhoto(this)">
+    <div class="photo-preview" style="width:40px;height:40px;border-radius:6px;
+         background:var(--bg3);border:1px solid var(--border);overflow:hidden;
+         flex-shrink:0;display:flex;align-items:center;justify-content:center;
+         font-size:18px;color:var(--muted);">📷</div>
+    <button type="button" onclick="this.parentElement.remove()"
+            style="background:rgba(239,68,68,0.12);border:none;border-radius:6px;
+                   padding:8px 10px;color:#f87171;cursor:pointer;font-size:14px;
+                   flex-shrink:0;">✕</button>
+  `;
+  container.appendChild(div);
+  // Attach preview handler
+  div.querySelector('input').addEventListener('change', function(){ previewPhoto(this); });
+}
+
+function previewPhoto(input) {
+  const preview = input.nextElementSibling;
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.innerHTML = '';
+      preview.style.cssText += ';padding:0;';
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+      preview.appendChild(img);
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+{% if flower_quantities %}
+const fq = {{ flower_quantities|safe }};
+for (const [ftId, qty] of Object.entries(fq)) {
+  const el = document.getElementById('flower_input_' + ftId);
+  if (el) el.value = qty;
+}
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'flowerapp/admin/base_admin.html' %}
+{% block title %}Доставка #{{ delivery.pk }} — DURK Admin{% endblock %}
+{% block nav_deliveries %}active{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;">
+  <a href="{% url 'flowerapp:admin_deliveries' %}" style="color:var(--muted);font-size:13px;">← Назад к доставкам</a>
+  <h1>Доставка #{{ delivery.pk }}</h1>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 360px;gap:24px;">
+
+  <!-- Данные заказа -->
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:28px;">
+    <h3 style="font-size:18px;margin-bottom:20px;">
+      Данные заказа
+      <a href="{% url 'flowerapp:admin_order_detail' delivery.order.pk %}"
+         style="font-size:14px;color:var(--pink);font-family:var(--font-b);font-weight:300;margin-left:8px;">
+        #{{ delivery.order.pk }} →
+      </a>
+    </h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div>
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Клиент</div>
+        <div style="font-size:16px;margin-top:4px;font-weight:500;">{{ delivery.order.user.full_name }}</div>
+        <div style="font-size:13px;color:var(--muted);">{{ delivery.order.user.phone }}</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Получатель</div>
+        <div style="font-size:16px;margin-top:4px;font-weight:500;">{{ delivery.order.recipient_name }}</div>
+        <div style="font-size:13px;color:var(--muted);">{{ delivery.order.recipient_phone }}</div>
+      </div>
+      <div style="grid-column:1/-1;">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Адрес доставки</div>
+        <div style="font-size:16px;margin-top:4px;line-height:1.5;">{{ delivery.order.delivery_address }}</div>
+      </div>
+      {% if delivery.order.comment %}
+      <div style="grid-column:1/-1;">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Комментарий</div>
+        <div style="font-size:14px;margin-top:4px;">{{ delivery.order.comment }}</div>
+      </div>
+      {% endif %}
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;">
+    <div style="font-family:var(--font-d);font-size:28px;">
+      Сумма заказа: {{ delivery.order.total_price|floatformat:0 }} ₽
+    </div>
+  </div>
+
+  <!-- Форма управления -->
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    <form method="post"
+          style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:24px;">
+      {% csrf_token %}
+      <h3 style="font-size:18px;margin-bottom:20px;">Управление доставкой</h3>
+
+      <div class="form-group">
+        <label>Статус доставки</label>
+        <select name="status">
+          {% for val, label in statuses %}
+          <option value="{{ val }}" {% if delivery.status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Назначить курьера</label>
+        <select name="courier">
+          <option value="">— Не назначен —</option>
+          {% for courier in couriers %}
+          <option value="{{ courier.pk }}"
+                  {% if delivery.courier and delivery.courier.pk == courier.pk %}selected{% endif %}>
+            {{ courier.full_name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Заметки курьера</label>
+        <textarea name="notes" rows="3">{{ delivery.notes }}</textarea>
+      </div>
+
+      <button type="submit" class="btn-primary" style="width:100%;">Сохранить изменения</button>
+    </form>
+
+    <!-- Временные метки -->
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:20px;">
+      <h4 style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;
+                 color:var(--muted);margin-bottom:12px;">Временные метки</h4>
+      <div style="font-size:13px;display:flex;flex-direction:column;gap:8px;">
+        <div>📅 Заказ создан: {{ delivery.order.created_at|date:"d.m.Y H:i" }}</div>
+        {% if delivery.taken_at %}
+        <div>🚚 Принят курьером: {{ delivery.taken_at|date:"d.m.Y H:i" }}</div>
+        {% endif %}
+        {% if delivery.completed_at %}
+        <div>✅ Завершён: {{ delivery.completed_at|date:"d.m.Y H:i" }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

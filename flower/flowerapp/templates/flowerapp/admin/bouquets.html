@@ -1,0 +1,82 @@
+{% extends 'flowerapp/admin/base_admin.html' %}
+{% block title %}Букеты — DURK Admin{% endblock %}
+{% block nav_bouquets %}active{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:32px;">
+  <h1>Букеты</h1>
+  <a href="{% url 'flowerapp:admin_bouquet_add' %}" class="btn-primary">+ Добавить букет</a>
+</div>
+
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Фото</th>
+      <th>Название</th>
+      <th>Цена</th>
+      <th>Склад</th>
+      <th>Продаж</th>
+      <th>Рейтинг</th>
+      <th>Статус</th>
+      <th>Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for bouquet in bouquets %}
+    <tr>
+      <td style="color:var(--muted);font-size:13px;">{{ bouquet.pk }}</td>
+      <td>
+        {% with img=bouquet.get_main_image %}
+        {% if img %}
+          <img src="{{ img.image.url }}"
+               style="width:48px;height:48px;object-fit:cover;border-radius:6px;">
+        {% else %}
+          <div style="width:48px;height:48px;background:var(--bg3);border-radius:6px;
+                      display:flex;align-items:center;justify-content:center;font-size:22px;">🌸</div>
+        {% endif %}
+        {% endwith %}
+      </td>
+      <td>
+        <div style="font-weight:500;">{{ bouquet.name }}</div>
+        <div style="font-size:12px;color:var(--muted);">{{ bouquet.flowers.count }} видов цветков</div>
+      </td>
+      <td style="font-family:var(--font-d);font-size:18px;">{{ bouquet.price|floatformat:0 }} ₽</td>
+      <td>{{ bouquet.stock_quantity }} шт.</td>
+      <td>{{ bouquet.total_sales }}</td>
+      <td>{% if bouquet.rating > 0 %}★ {{ bouquet.rating|floatformat:1 }}{% else %}—{% endif %}</td>
+      <td>
+        {% if bouquet.is_available %}
+          <span style="color:#4ade80;font-size:12px;">● Активен</span>
+        {% else %}
+          <span style="color:var(--pink);font-size:12px;">● Скрыт</span>
+        {% endif %}
+        {% if bouquet.can_deliver %}
+          <span style="background:rgba(34,197,94,0.15);color:white;border-radius:20px;
+                       padding:2px 8px;font-size:10px;margin-left:4px;">Доставка</span>
+        {% endif %}
+      </td>
+      <td>
+        <div class="table-actions">
+          <a href="{% url 'flowerapp:bouquet_detail' bouquet.pk %}"
+             class="btn-sm btn-view" target="_blank">👁</a>
+          <a href="{% url 'flowerapp:admin_bouquet_edit' bouquet.pk %}"
+             class="btn-sm btn-edit">✏️</a>
+          <form method="post" action="{% url 'flowerapp:admin_bouquet_delete' bouquet.pk %}"
+                onsubmit="return confirm('Удалить букет «{{ bouquet.name }}»?')">
+            {% csrf_token %}
+            <button type="submit" class="btn-sm btn-delete">🗑</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="9" style="text-align:center;padding:48px;color:var(--muted);">
+        Букеты не добавлены
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

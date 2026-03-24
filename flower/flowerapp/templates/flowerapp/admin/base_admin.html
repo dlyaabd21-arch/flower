@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Панель администратора — DURK{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'flowerapp/css/main.css' %}">
+</head>
+<body>
+
+<header class="site-header">
+  <a href="{% url 'flowerapp:index' %}" class="site-logo">
+    <div class="logo-icon">🌸</div>
+    <div class="logo-texts">
+      <span class="main">SOUS</span>
+      <span class="sub">DURK</span>
+    </div>
+  </a>
+  <span style="flex:1;font-size:11px;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;">
+    Панель администратора
+  </span>
+  <nav class="header-actions">
+    <a href="{% url 'flowerapp:index' %}" class="header-text-link">← Сайт</a>
+    <a href="{% url 'flowerapp:logout' %}" class="icon-btn" title="Выйти">👤</a>
+  </nav>
+</header>
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-sidebar-logo">DU<span>R</span>K</div>
+    <a href="{% url 'flowerapp:admin_dashboard' %}"  class="admin-nav-item {% block nav_dash %}{% endblock %}">📊 Дашборд</a>
+    <a href="{% url 'flowerapp:admin_bouquets' %}"   class="admin-nav-item {% block nav_bouquets %}{% endblock %}">🌸 Букеты</a>
+    <a href="{% url 'flowerapp:admin_flower_types' %}" class="admin-nav-item {% block nav_flowers %}{% endblock %}" style="padding-left:36px;font-size:12px;">↳ Типы цветков</a>
+    <a href="{% url 'flowerapp:admin_orders' %}"     class="admin-nav-item {% block nav_orders %}{% endblock %}">📦 Заказы</a>
+    <a href="{% url 'flowerapp:admin_deliveries' %}" class="admin-nav-item {% block nav_deliveries %}{% endblock %}">🚚 Доставки</a>
+    <a href="{% url 'flowerapp:admin_users' %}"      class="admin-nav-item {% block nav_users %}{% endblock %}">👥 Пользователи</a>
+  </aside>
+
+  <main class="admin-main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="{% static 'flowerapp/js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

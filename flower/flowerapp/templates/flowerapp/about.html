@@ -1,0 +1,62 @@
+{% extends 'flowerapp/base.html' %}
+{% block title %}О нас — DURK{% endblock %}
+{% block content %}
+<section class="about-hero">
+  <h1>DURK</h1>
+  <p>Цветочный бутик, созданный с любовью к красоте и природе</p>
+</section>
+
+<div class="about-stats">
+  <div class="about-stat">
+    <div class="about-stat-num">{{ total_users }}+</div>
+    <div class="about-stat-label">Довольных клиентов</div>
+  </div>
+  <div class="about-stat">
+    <div class="about-stat-num">{{ total_orders }}+</div>
+    <div class="about-stat-label">Доставленных букетов</div>
+  </div>
+  <div class="about-stat">
+    <div class="about-stat-num">{{ stats.founded_year }}</div>
+    <div class="about-stat-label">Год основания</div>
+  </div>
+  <div class="about-stat">
+    <div class="about-stat-num">24/7</div>
+    <div class="about-stat-label">Служба поддержки</div>
+  </div>
+</div>
+
+<div class="about-content">
+  <h2>Наша история</h2>
+  <p>DURK — это не просто цветочный магазин. Это место, где каждый букет рождается из искреннего желания подарить радость. Мы верим, что цветы — это универсальный язык любви, благодарности и заботы.</p>
+  <p>Каждый наш букет — это произведение искусства. Наши флористы тщательно отбирают только самые свежие цветы, учитывая их аромат, цвет, форму и совместимость. Мы работаем напрямую с проверенными поставщиками, что позволяет нам гарантировать качество каждого цветка.</p>
+  <p>С момента основания в {{ stats.founded_year }} году мы доставили более {{ total_orders }} букетов по всему городу. Каждая доставка — это маленькое чудо: момент, когда глаза человека загораются от неожиданного подарка.</p>
+
+  <h2 style="margin-top:48px;">Наши ценности</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;">
+    <div style="background:var(--bg3);border-radius:8px;padding:28px;">
+      <div style="font-size:28px;margin-bottom:8px;">🌸</div>
+      <h3 style="font-size:22px;margin-bottom:8px;">Свежесть</h3>
+      <p style="font-size:14px;color:var(--muted);">Только свежие цветы, доставленные прямо с плантаций</p>
+    </div>
+    <div style="background:var(--bg3);border-radius:8px;padding:28px;">
+      <div style="font-size:28px;margin-bottom:8px;">❤️</div>
+      <h3 style="font-size:22px;margin-bottom:8px;">С любовью</h3>
+      <p style="font-size:14px;color:var(--muted);">Каждый букет собирается руками опытного флориста</p>
+    </div>
+    <div style="background:var(--bg3);border-radius:8px;padding:28px;">
+      <div style="font-size:28px;margin-bottom:8px;">⚡</div>
+      <h3 style="font-size:22px;margin-bottom:8px;">Быстро</h3>
+      <p style="font-size:14px;color:var(--muted);">Доставка в течение 2 часов по всему городу</p>
+    </div>
+    <div style="background:var(--bg3);border-radius:8px;padding:28px;">
+      <div style="font-size:28px;margin-bottom:8px;">✨</div>
+      <h3 style="font-size:22px;margin-bottom:8px;">Качество</h3>
+      <p style="font-size:14px;color:var(--muted);">100% гарантия качества или возврат средств</p>
+    </div>
+  </div>
+
+  <div style="margin-top:48px;text-align:center;">
+    <a href="{% url 'flowerapp:index' %}" class="btn-primary">Перейти в каталог</a>
+  </div>
+</div>
+{% endblock %}

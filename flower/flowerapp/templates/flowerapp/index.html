@@ -1,0 +1,178 @@
+{% extends 'flowerapp/base.html' %}
+{% load static %}
+{% block title %}DURK — Цветочный бутик{% endblock %}
+
+{% block filter_bar %}
+<div class="filter-bar">
+  <div style="position:relative;">
+    <button class="filter-btn {% if current_sort != 'default' %}active{% endif %}" data-target="dd-sort">сортировка</button>
+    <div class="filter-dropdown" id="dd-sort">
+      <h4>Сортировать по</h4>
+      <div data-sort="sales">По продажам</div>
+      <div data-sort="rating">По рейтингу</div>
+      <div data-sort="price_asc">Цена ↑</div>
+      <div data-sort="price_desc">Цена ↓</div>
+      <div data-sort="new">Новинки</div>
+    </div>
+  </div>
+  <div style="position:relative;">
+    <button class="filter-btn {% if filters.min_price or filters.max_price %}active{% endif %}" data-target="dd-price">цена</button>
+    <form method="get" id="dd-price" class="filter-dropdown">
+      <input type="hidden" name="sort" value="{{ current_sort }}">
+      {% for fid in selected_flowers %}<input type="hidden" name="flower_type" value="{{ fid }}">{% endfor %}
+      {% if filters.min_rating %}<input type="hidden" name="min_rating" value="{{ filters.min_rating }}">{% endif %}
+      {% if filters.can_deliver %}<input type="hidden" name="can_deliver" value="{{ filters.can_deliver }}">{% endif %}
+      <h4>Диапазон цен (руб.)</h4>
+      <div class="price-row">
+        <input type="number" name="min_price" placeholder="От" value="{{ filters.min_price }}">
+        <input type="number" name="max_price" placeholder="До" value="{{ filters.max_price }}">
+      </div>
+      <button type="submit" class="filter-apply">Применить</button>
+    </form>
+  </div>
+  <div style="position:relative;">
+    <button class="filter-btn {% if selected_flowers %}active{% endif %}" data-target="dd-flowers">цветы</button>
+    <form method="get" id="dd-flowers" class="filter-dropdown">
+      <input type="hidden" name="sort" value="{{ current_sort }}">
+      {% if filters.min_price %}<input type="hidden" name="min_price" value="{{ filters.min_price }}">{% endif %}
+      {% if filters.max_price %}<input type="hidden" name="max_price" value="{{ filters.max_price }}">{% endif %}
+      {% if filters.min_rating %}<input type="hidden" name="min_rating" value="{{ filters.min_rating }}">{% endif %}
+      {% if filters.can_deliver %}<input type="hidden" name="can_deliver" value="{{ filters.can_deliver }}">{% endif %}
+      <h4>Содержит цветы</h4>
+      {% for ft in flower_types %}
+      <label><input type="checkbox" name="flower_type" value="{{ ft.pk }}" {% if ft.pk|stringformat:"s" in selected_flowers %}checked{% endif %}> {{ ft.name }}</label>
+      {% empty %}<p style="font-size:13px;color:var(--muted);">Нет типов цветков</p>{% endfor %}
+      <button type="submit" class="filter-apply">Применить</button>
+    </form>
+  </div>
+  <div style="position:relative;">
+    <button class="filter-btn {% if filters.min_rating %}active{% endif %}" data-target="dd-rating">рейтинг</button>
+    <form method="get" id="dd-rating" class="filter-dropdown">
+      <input type="hidden" name="sort" value="{{ current_sort }}">
+      {% if filters.min_price %}<input type="hidden" name="min_price" value="{{ filters.min_price }}">{% endif %}
+      {% if filters.max_price %}<input type="hidden" name="max_price" value="{{ filters.max_price }}">{% endif %}
+      {% if filters.can_deliver %}<input type="hidden" name="can_deliver" value="{{ filters.can_deliver }}">{% endif %}
+      <h4>Минимальный рейтинг</h4>
+      {% for r in "12345" %}
+      <label><input type="radio" name="min_rating" value="{{ r }}" {% if filters.min_rating == r %}checked{% endif %}> {{ r }} и выше</label>
+      {% endfor %}
+      <button type="submit" class="filter-apply">Применить</button>
+    </form>
+  </div>
+  <div style="position:relative;">
+    <button class="filter-btn" data-target="dd-sale">скидки</button>
+    <div class="filter-dropdown" id="dd-sale">
+      <h4>Скидки</h4>
+      <p style="font-size:13px;color:var(--muted);">Скоро появятся акции</p>
+    </div>
+  </div>
+  <div style="position:relative;">
+    <button class="filter-btn {% if filters.can_deliver %}active{% endif %}" data-target="dd-delivery">доставка</button>
+    <form method="get" id="dd-delivery" class="filter-dropdown">
+      <input type="hidden" name="sort" value="{{ current_sort }}">
+      {% if filters.min_price %}<input type="hidden" name="min_price" value="{{ filters.min_price }}">{% endif %}
+      {% if filters.max_price %}<input type="hidden" name="max_price" value="{{ filters.max_price }}">{% endif %}
+      {% if filters.min_rating %}<input type="hidden" name="min_rating" value="{{ filters.min_rating }}">{% endif %}
+      <h4>Опции доставки</h4>
+      <label><input type="radio" name="can_deliver" value="" {% if not filters.can_deliver %}checked{% endif %}> Все</label>
+      <label><input type="radio" name="can_deliver" value="1" {% if filters.can_deliver == '1' %}checked{% endif %}> С доставкой</label>
+      <label><input type="radio" name="can_deliver" value="0" {% if filters.can_deliver == '0' %}checked{% endif %}> Самовывоз</label>
+      <button type="submit" class="filter-apply">Применить</button>
+    </form>
+  </div>
+  {% if request.GET %}
+  <button class="filter-btn" onclick="window.location='{% url "flowerapp:index" %}'" style="color:var(--pink);">сбросить</button>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+
+  <div class="hero">
+    <div class="hero-photo"></div>
+    <div class="hero-flowers-glow"></div>
+    <div class="hero-bg">
+      <img src="{% static 'flowerapp/img/hero_bg.jpg' %}" alt="" class="hero-bg-img">
+    </div>
+    <div class="hero-spotlight"></div>
+    <div class="hero-brand">DURK</div>
+    <div class="hero-tagline">
+      <p>Выбери<br>подарок для<br>любимой</p>
+    </div>
+  </div>
+
+  <div class="block-about">
+    <div class="block-about-left">
+      <h2>Подробнее о нас</h2>
+    </div>
+    <div class="block-about-divider"></div>
+    <div class="block-about-right">
+      <p>Все букеты собраны с любовью — порадуй близких</p>
+    </div>
+    <a href="{% url 'flowerapp:about' %}" class="btn-onas">О нас</a>
+  </div>
+
+</section>
+
+<div class="catalogue">
+  <div class="bouquet-grid">
+
+    <div class="promo-card">
+      <div class="promo-card-img">
+        <img src="{% static 'flowerapp/img/promo_flower.jpg' %}" alt="">
+      </div>
+      <div class="promo-card-deco"></div>
+      <div class="promo-card-inner">
+        <div class="promo-logo">SOUS</div>
+        <div class="promo-divider"></div>
+        <p>Праздник уже совсем скоро<br>Порадуй своих близких<br>Подари аромат</p>
+        <a href="{% url 'flowerapp:about' %}" class="btn-podrobnee">Подробнее</a>
+      </div>
+    </div>
+
+    {% for bouquet in bouquets %}
+    {% with images=bouquet.images.all %}
+    <article class="bouquet-card" onclick="window.location='{% url "flowerapp:bouquet_detail" bouquet.pk %}'">
+      <div class="card-gallery">
+        {% if images %}
+          {% for img in images %}
+          <img src="{{ img.image.url }}" alt="{{ bouquet.name }}" class="{% if forloop.first %}active{% endif %}" loading="lazy">
+          {% endfor %}
+        {% else %}
+          <div class="card-no-img">*</div>
+        {% endif %}
+        <div class="card-price-tag">{{ bouquet.price|floatformat:0 }}р</div>
+        {% if images|length > 1 %}
+        <div class="card-dots">
+          {% for img in images %}<button class="card-dot {% if forloop.first %}active{% endif %}" onclick="event.stopPropagation();"></button>{% endfor %}
+        </div>
+        <div class="card-arrows">
+          <button class="card-arrow card-prev" onclick="event.stopPropagation();">&#8249;</button>
+          <button class="card-arrow card-next" onclick="event.stopPropagation();">&#8250;</button>
+        </div>
+        {% endif %}
+        <button class="fav-btn" onclick="event.stopPropagation();">&#9825;</button>
+      </div>
+      <div class="card-body">
+        <div class="card-rating-badge">рейтинг {% if bouquet.rating > 0 %}{{ bouquet.rating|floatformat:1 }}{% else %}—{% endif %}</div>
+        <div class="card-sold">продано {{ bouquet.total_sales }}шт</div>
+        <div class="card-desc">{{ bouquet.short_description|default:bouquet.description }}</div>
+        {% if user and user.role == "user" %}
+        <button class="btn-cart add-btn" data-bouquet="{{ bouquet.pk }}" onclick="event.stopPropagation();">в корзину</button>
+        {% else %}
+        <button class="btn-cart" onclick="event.stopPropagation();window.location='{% url "flowerapp:bouquet_detail" bouquet.pk %}';">подробнее</button>
+        {% endif %}
+      </div>
+    </article>
+    {% endwith %}
+    {% empty %}
+    <div style="grid-column:2/-1;text-align:center;padding:70px 0;color:var(--muted);">
+      <p style="font-family:var(--font-d);font-size:26px;font-weight:900;margin-bottom:12px;">Букеты не найдены</p>
+      <a href="{% url 'flowerapp:index' %}" class="btn-outline" style="margin-top:14px;display:inline-flex;">Сбросить фильтры</a>
+    </div>
+    {% endfor %}
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'flowerapp/base.html' %}
+{% block title %}Оформление заказа — DURK{% endblock %}
+{% block content %}
+<div class="checkout-page">
+  <h1 style="font-size:48px;margin-bottom:32px;">Оформление заказа</h1>
+
+  <div class="order-summary">
+    <h3>Ваш заказ</h3>
+    {% for item in cart.items.all %}
+    <div class="summary-item">
+      <span>{{ item.bouquet.name }} × {{ item.quantity }}</span>
+      <span>{{ item.total_price|floatformat:0 }} ₽</span>
+    </div>
+    {% endfor %}
+    <div class="summary-total">
+      <span>Итого</span>
+      <span>{{ cart.total_price|floatformat:0 }} ₽</span>
+    </div>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <h2 style="font-size:32px;margin-bottom:24px;">Данные доставки</h2>
+    <div class="form-group">
+      <label>Имя получателя</label>
+      <input type="text" name="recipient_name" required value="{{ user.full_name }}">
+    </div>
+    <div class="form-group">
+      <label>Телефон получателя</label>
+      <input type="tel" name="recipient_phone" required value="{{ user.phone }}">
+    </div>
+    <div class="form-group">
+      <label>Адрес доставки</label>
+      <textarea name="delivery_address" rows="3" required placeholder="Улица, дом, квартира, подъезд, этаж"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Комментарий к заказу</label>
+      <textarea name="comment" rows="2" placeholder="Особые пожелания..."></textarea>
+    </div>
+    <div style="display:flex;gap:16px;">
+      <a href="{% url 'flowerapp:cart' %}" class="btn-outline">← Назад</a>
+      <button type="submit" class="btn-primary" style="flex:1;">Подтвердить заказ</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

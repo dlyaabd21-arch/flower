@@ -1,0 +1,60 @@
+{% extends 'flowerapp/admin/base_admin.html' %}
+{% block title %}Заказы — DURK Admin{% endblock %}
+{% block nav_orders %}active{% endblock %}
+
+{% block content %}
+<h1>Заказы</h1>
+
+<!-- Фильтр по статусу -->
+<div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;">
+  <a href="{% url 'flowerapp:admin_orders' %}"
+     class="filter-btn {% if not current_status %}active{% endif %}">Все</a>
+  {% for val, label in statuses %}
+  <a href="?status={{ val }}"
+     class="filter-btn {% if current_status == val %}active{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Клиент</th>
+      <th>Дата</th>
+      <th>Получатель</th>
+      <th>Сумма</th>
+      <th>Статус</th>
+      <th>Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for order in orders %}
+    <tr>
+      <td style="color:var(--muted);font-size:13px;">{{ order.pk }}</td>
+      <td>
+        <div style="font-weight:500;">{{ order.user.full_name }}</div>
+        <div style="font-size:12px;color:var(--muted);">{{ order.user.phone }}</div>
+      </td>
+      <td style="font-size:13px;white-space:nowrap;">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+      <td>
+        <div>{{ order.recipient_name }}</div>
+        <div style="font-size:12px;color:var(--muted);">{{ order.delivery_address|truncatechars:40 }}</div>
+      </td>
+      <td style="font-family:var(--font-d);font-size:18px;">{{ order.total_price|floatformat:0 }} ₽</td>
+      <td>
+        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+      </td>
+      <td>
+        <a href="{% url 'flowerapp:admin_order_detail' order.pk %}" class="btn-sm btn-view">
+          Подробнее
+        </a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="7" style="text-align:center;padding:48px;color:var(--muted);">Заказов нет</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

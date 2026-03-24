@@ -1,0 +1,35 @@
+{% extends 'flowerapp/base.html' %}
+{% block title %}Мои заказы — DURK{% endblock %}
+{% block content %}
+<div class="cart-page">
+  <h1>Мои заказы</h1>
+  {% if orders %}
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    {% for order in orders %}
+    <a href="{% url 'flowerapp:order_detail' order.pk %}"
+       style="display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;
+              background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:24px 28px;
+              transition:var(--transition);"
+       onmouseover="this.style.borderColor='var(--rose)';this.style.boxShadow='0 4px 20px var(--shadow)'"
+       onmouseout="this.style.borderColor='var(--border)';this.style.boxShadow='none'">
+      <div>
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:4px;">
+          Заказ #{{ order.pk }} · {{ order.created_at|date:"d.m.Y" }}
+        </div>
+        <div style="font-family:var(--font-d);font-size:22px;margin-bottom:6px;">
+          {{ order.items.count }} позиции — {{ order.total_price|floatformat:0 }} ₽
+        </div>
+        <div style="font-size:13px;color:var(--muted);">{{ order.delivery_address|truncatechars:60 }}</div>
+      </div>
+      <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:80px 0;color:var(--muted);">
+    <p style="font-family:var(--font-d);font-size:36px;margin-bottom:12px;">У вас ещё нет заказов</p>
+    <a href="{% url 'flowerapp:index' %}" class="btn-primary">Перейти в каталог</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

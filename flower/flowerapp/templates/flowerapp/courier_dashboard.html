@@ -1,0 +1,77 @@
+{% extends 'flowerapp/base.html' %}
+{% block title %}Панель курьера — DURK{% endblock %}
+{% block content %}
+<div class="courier-page">
+  <h1>Добро пожаловать, {{ user.first_name }}</h1>
+
+  {% if my_deliveries %}
+  <h2 style="font-size:30px;margin-bottom:16px;">Мои активные доставки</h2>
+  {% for d in my_deliveries %}
+  <div class="delivery-card" style="border-left:4px solid var(--forest);">
+    <div>
+      <div class="delivery-order">Заказ #{{ d.order.pk }} · {{ d.order.created_at|date:"d.m.Y H:i" }}</div>
+      <div class="delivery-address">{{ d.order.delivery_address }}</div>
+      <div class="delivery-client">📞 {{ d.order.recipient_phone }} · {{ d.order.recipient_name }}</div>
+      <div style="margin-top:8px;font-size:13px;color:var(--muted);">Принята: {{ d.taken_at|date:"d.m.Y H:i" }}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
+      <span class="status-badge status-delivering">В пути</span>
+      <form method="post" action="{% url 'flowerapp:complete_delivery' d.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="notes" value="">
+        <button type="submit" class="btn-primary" style="white-space:nowrap;">✓ Завершить доставку</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+  <hr style="border:none;border-top:1px solid var(--border);margin:32px 0;">
+  {% endif %}
+
+  <h2 style="font-size:30px;margin-bottom:16px;">Доступные доставки</h2>
+  {% if available %}
+  {% for d in available %}
+  <div class="delivery-card">
+    <div>
+      <div class="delivery-order">Заказ #{{ d.order.pk }} · {{ d.order.created_at|date:"d.m.Y H:i" }}</div>
+      <div class="delivery-address">{{ d.order.delivery_address }}</div>
+      <div class="delivery-client">📞 {{ d.order.recipient_phone }} · {{ d.order.recipient_name }}</div>
+      {% if d.order.comment %}
+      <div style="margin-top:6px;font-size:13px;color:var(--muted);">💬 {{ d.order.comment }}</div>
+      {% endif %}
+      <div style="margin-top:8px;">
+        <span style="font-family:var(--font-d);font-size:20px;">{{ d.order.total_price|floatformat:0 }} ₽</span>
+        <span style="font-size:13px;color:var(--muted);margin-left:8px;">· {{ d.order.items.count }} позиции</span>
+      </div>
+    </div>
+    <form method="post" action="{% url 'flowerapp:take_delivery' d.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn-primary">Взять доставку</button>
+    </form>
+  </div>
+  {% endfor %}
+  {% else %}
+  <div style="text-align:center;padding:48px;background:var(--bg3);border-radius:8px;color:var(--muted);">
+    <p style="font-family:var(--font-d);font-size:28px;margin-bottom:8px;">Нет доступных доставок</p>
+    <p style="font-size:14px;">Новые заказы появятся здесь</p>
+  </div>
+  {% endif %}
+
+  {% if history %}
+  <hr style="border:none;border-top:1px solid var(--border);margin:32px 0;">
+  <h2 style="font-size:30px;margin-bottom:16px;">История доставок</h2>
+  {% for d in history %}
+  <div class="delivery-card" style="opacity:0.65;">
+    <div>
+      <div class="delivery-order">Заказ #{{ d.order.pk }}</div>
+      <div class="delivery-address" style="font-size:18px;">{{ d.order.delivery_address }}</div>
+      <div class="delivery-client">{{ d.order.recipient_name }}</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="status-badge status-delivered">Завершена</span>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px;">{{ d.completed_at|date:"d.m.Y H:i" }}</div>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'flowerapp/admin/base_admin.html' %}
+{% block title %}{{ action }} тип цветка — DURK Admin{% endblock %}
+{% block nav_bouquets %}active{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;">
+  <a href="{% url 'flowerapp:admin_flower_types' %}" style="color:var(--muted);font-size:13px;">
+    ← Назад к типам цветков
+  </a>
+  <h1>{{ action }} тип цветка</h1>
+</div>
+
+{% if error %}
+<div class="form-error">{{ error }}</div>
+{% endif %}
+
+<div style="max-width:520px;">
+  <form method="post"
+        style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:32px;">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label>Название цветка</label>
+      <input type="text" name="name" required autofocus
+             value="{{ flower_type.name|default:'' }}"
+             placeholder="Например: Роза, Тюльпан, Пион...">
+    </div>
+
+    <div class="form-group">
+      <label>Описание (необязательно)</label>
+      <textarea name="description" rows="3"
+                placeholder="Краткое описание цветка, сезонность, особенности...">{{ flower_type.description|default:'' }}</textarea>
+    </div>
+
+    <!-- Быстрое добавление популярных -->
+    {% if not flower_type %}
+    <div style="margin-bottom:20px;">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;
+                  color:var(--muted);margin-bottom:10px;">Популярные типы — нажмите чтобы выбрать</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        {% for name in popular_names %}
+        <button type="button"
+                onclick="document.querySelector('[name=name]').value='{{ name }}'"
+                style="background:var(--bg3);border:1px solid var(--border);border-radius:20px;
+                       padding:5px 14px;font-family:var(--font-b);font-size:13px;
+                       color:var(--text2);cursor:pointer;transition:0.2s;"
+                onmouseover="this.style.borderColor='var(--pink)';this.style.color='var(--text)'"
+                onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
+          {{ name }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div style="display:flex;gap:12px;margin-top:8px;">
+      <a href="{% url 'flowerapp:admin_flower_types' %}" class="btn-outline">Отмена</a>
+      <button type="submit" class="btn-primary" style="flex:1;border-radius:8px;">
+        {{ action }} тип цветка
+      </button>
+    </div>
+  </form>
+
+  {% if not flower_type %}
+  <div style="margin-top:16px;padding:16px 20px;background:var(--bg2);
+              border:1px solid var(--border);border-radius:8px;
+              display:flex;gap:12px;align-items:flex-start;">
+    <span style="font-size:18px;flex-shrink:0;">💡</span>
+    <p style="font-size:13px;color:var(--muted);line-height:1.6;">
+      После добавления типа вернитесь сюда, чтобы добавить остальные.
+      Все типы сразу станут доступны при создании и редактировании букетов.
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

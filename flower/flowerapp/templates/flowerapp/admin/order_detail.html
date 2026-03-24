@@ -1,0 +1,137 @@
+{% extends 'flowerapp/admin/base_admin.html' %}
+{% block title %}Заказ #{{ order.pk }} — DURK Admin{% endblock %}
+{% block nav_orders %}active{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;gap:16px;margin-bottom:32px;">
+  <a href="{% url 'flowerapp:admin_orders' %}" style="color:var(--muted);font-size:13px;">← Назад к заказам</a>
+  <h1>Заказ #{{ order.pk }}</h1>
+  <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:24px;">
+
+  <!-- Левая часть -->
+  <div>
+    <!-- Позиции заказа -->
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:20px;">
+      <table class="admin-table" style="margin:0;">
+        <thead>
+          <tr><th>Букет</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr>
+        </thead>
+        <tbody>
+          {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.bouquet.name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.price|floatformat:0 }} ₽</td>
+            <td>{{ item.total_price|floatformat:0 }} ₽</td>
+          </tr>
+          {% endfor %}
+          <tr style="background:var(--bg3);">
+            <td colspan="3" style="text-align:right;font-weight:500;padding:14px 18px;">Итого</td>
+            <td style="font-family:var(--font-d);font-size:20px;padding:14px 18px;">
+              {{ order.total_price|floatformat:0 }} ₽
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Данные клиента и получателя -->
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:20px;">
+      <h3 style="font-size:16px;margin-bottom:16px;">Информация о заказе</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Клиент</div>
+          <div style="font-size:15px;margin-top:4px;font-weight:500;">{{ order.user.full_name }}</div>
+          <div style="font-size:13px;color:var(--muted);">{{ order.user.phone }}</div>
+          <div style="font-size:13px;color:var(--muted);">{{ order.user.email }}</div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Получатель</div>
+          <div style="font-size:15px;margin-top:4px;font-weight:500;">{{ order.recipient_name }}</div>
+          <div style="font-size:13px;color:var(--muted);">{{ order.recipient_phone }}</div>
+        </div>
+        <div style="grid-column:1/-1;">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Адрес доставки</div>
+          <div style="font-size:15px;margin-top:4px;line-height:1.5;">{{ order.delivery_address }}</div>
+        </div>
+        {% if order.comment %}
+        <div style="grid-column:1/-1;">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Комментарий</div>
+          <div style="font-size:14px;margin-top:4px;color:var(--text);">{{ order.comment }}</div>
+        </div>
+        {% endif %}
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Дата заказа</div>
+          <div style="font-size:14px;margin-top:4px;">{{ order.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        {% if order.paid_at %}
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Дата оплаты</div>
+          <div style="font-size:14px;margin-top:4px;">{{ order.paid_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Доставка -->
+    {% if order.delivery %}
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:24px;">
+      <h3 style="font-size:16px;margin-bottom:16px;">Доставка</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Статус доставки</div>
+          <div style="margin-top:8px;">
+            <span class="status-badge">{{ order.delivery.get_status_display }}</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Курьер</div>
+          <div style="font-size:15px;margin-top:4px;">
+            {% if order.delivery.courier %}{{ order.delivery.courier.full_name }}{% else %}Не назначен{% endif %}
+          </div>
+        </div>
+        {% if order.delivery.taken_at %}
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Принята курьером</div>
+          <div style="font-size:14px;margin-top:4px;">{{ order.delivery.taken_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        {% endif %}
+        {% if order.delivery.completed_at %}
+        <div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Завершена</div>
+          <div style="font-size:14px;margin-top:4px;">{{ order.delivery.completed_at|date:"d.m.Y H:i" }}</div>
+        </div>
+        {% endif %}
+      </div>
+      <div style="margin-top:16px;">
+        <a href="{% url 'flowerapp:admin_delivery_edit' order.delivery.pk %}" class="btn-sm btn-edit">
+          ✏️ Редактировать доставку
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Правая панель: смена статуса -->
+  <div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:24px;position:sticky;top:90px;">
+      <h3 style="font-size:16px;margin-bottom:16px;">Управление статусом</h3>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>Статус заказа</label>
+          <select name="status">
+            {% for val, label in statuses %}
+            <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Сохранить статус</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
